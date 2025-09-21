@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Assistant</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 800px;
+            backdrop-filter: blur(10px);
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            animation: fadeIn 1s ease-out 0.6s both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-container {
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .answer-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .answer-box h3 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .answer-box h3 i {
+            margin-right: 0.5rem;
+            color: #667eea;
+        }
+
+        .sources {
+            margin-top: 1.5rem;
+        }
+
+        .source-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .source-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-color: #667eea;
+        }
+
+        .source-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .source-header i {
+            color: #27ae60;
+            margin-right: 0.5rem;
+        }
+
+        .trust-badge {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-left: auto;
+        }
+
+        .processing-time {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .disclaimer {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            text-align: center;
+            color: #856404;
+        }
+
+        .disclaimer i {
+            color: #f39c12;
+            margin-right: 0.5rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-card h4 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .feature-card h4 i {
+            margin-right: 0.5rem;
+            color: #667eea;
+        }
+
+        .suggestions-container {
+            display: none;
+            margin: 1rem 0;
+        }
+
+        .suggestion-item {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 25px;
+            padding: 0.5rem 1rem;
+            margin: 0.5rem;
+            display: inline-block;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .suggestion-item:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .health-tips {
+            display: none;
+            margin: 1rem 0;
+        }
+
+        .tip-item {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .tip-item h5 {
+            margin-bottom: 0.5rem;
+        }
+
+        .chat-history {
+            display: none;
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 1rem 0;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-left: 3px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .history-query {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .history-time {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            float: right;
+        }
+
+        .clear-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 0.3rem 0.8rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            float: right;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-stethoscope"></i> Healthcare Assistant</h1>
+            <p>Evidence-based medical information from trusted sources</p>
+        </div>
+
+        <div class="search-container">
+            <input type="text" class="search-box" id="queryInput" placeholder="Ask about medical guidelines, symptoms, treatments...">
+            <button class="search-btn" onclick="submitQuery()">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card" onclick="toggleSuggestions()">
+                <h4><i class="fas fa-lightbulb"></i> Quick Suggestions</h4>
+                <p>Get instant health-related query suggestions</p>
+            </div>
+            <div class="feature-card" onclick="toggleHealthTips()">
+                <h4><i class="fas fa-heart"></i> Health Tips</h4>
+                <p>Daily wellness tips for better health</p>
+            </div>
+            <div class="feature-card" onclick="toggleChatHistory()">
+                <h4><i class="fas fa-history"></i> Chat History</h4>
+                <p>View your recent health queries</p>
+            </div>
+        </div>
+
+        <div class="suggestions-container" id="suggestions">
+            <h4><i class="fas fa-lightbulb"></i> Quick Suggestions</h4>
+            <div id="suggestionsList"></div>
+        </div>
+
+        <div class="health-tips" id="healthTips">
+            <h4><i class="fas fa-heart"></i> Daily Health Tips</h4>
+            <div id="tipsList"></div>
+        </div>
+
+        <div class="chat-history" id="chatHistory">
+            <h4><i class="fas fa-history"></i> Recent Queries 
+                <button class="clear-btn" onclick="clearHistory()">Clear</button>
+            </h4>
+            <div id="historyList"></div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Searching medical databases...</p>
+        </div>
+
+        <div class="result-container" id="results">
+            <div class="answer-box">
+                <h3><i class="fas fa-user-md"></i> Medical Information</h3>
+                <div id="answer"></div>
+            </div>
+
+            <div class="sources">
+                <h3><i class="fas fa-shield-alt"></i> Trusted Sources</h3>
+                <div id="sourcesList"></div>
+            </div>
+
+            <div class="processing-time" id="processingTime"></div>
+        </div>
+
+        <div class="disclaimer">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Medical Disclaimer:</strong> This information is for educational purposes only. Always consult with qualified healthcare professionals for medical advice.
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('queryInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                submitQuery();
+            }
+        });
+
+        window.onload = function() {
+            loadSuggestions();
+            loadHealthTips();
+        };
+
+        async function submitQuery() {
+            const query = document.getElementById('queryInput').value.trim();
+            if (!query) return;
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+
+            try {
+                const response = await fetch('/query', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query: query })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                displayResults(data);
+            } catch (error) {
+                document.getElementById('answer').innerHTML = `<p style="color: #e74c3c;"><i class="fas fa-exclamation-circle"></i> Error: ${error.message}</p>`;
+                document.getElementById('sourcesList').innerHTML = '';
+                document.getElementById('processingTime').innerHTML = '';
+                document.getElementById('results').style.display = 'block';
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function displayResults(data) {
+            document.getElementById('answer').innerHTML = data.answer;
+            
+            const sourcesList = document.getElementById('sourcesList');
+            sourcesList.innerHTML = '';
+            
+            data.sources.forEach(source => {
+                const sourceDiv = document.createElement('div');
+                sourceDiv.className = 'source-item';
+                sourceDiv.innerHTML = `
+                    <div class="source-header">
+                        <i class="fas fa-link"></i>
+                        <strong>${source.source}</strong>
+                        <span class="trust-badge">Verified</span>
+                    </div>
+                    <p>${source.content}</p>
+                `;
+                sourcesList.appendChild(sourceDiv);
+            });
+
+            document.getElementById('processingTime').innerHTML = `<i class="fas fa-clock"></i> Processed in ${data.processing_time}s`;
+            document.getElementById('results').style.display = 'block';
+        }
+
+        async function loadSuggestions() {
+            try {
+                const response = await fetch('/suggestions');
+                const data = await response.json();
+                const suggestionsList = document.getElementById('suggestionsList');
+                suggestionsList.innerHTML = '';
+                
+                data.suggestions.forEach(suggestion => {
+                    const suggestionDiv = document.createElement('span');
+                    suggestionDiv.className = 'suggestion-item';
+                    suggestionDiv.textContent = suggestion;
+                    suggestionDiv.onclick = () => {
+                        document.getElementById('queryInput').value = suggestion;
+                        submitQuery();
+                    };
+                    suggestionsList.appendChild(suggestionDiv);
+                });
+            } catch (error) {
+                console.error('Error loading suggestions:', error);
+            }
+        }
+
+        async function loadHealthTips() {
+            try {
+                const response = await fetch('/health-tips');
+                const data = await response.json();
+                const tipsList = document.getElementById('tipsList');
+                tipsList.innerHTML = '';
+                
+                data.tips.forEach(tip => {
+                    const tipDiv = document.createElement('div');
+                    tipDiv.className = 'tip-item';
+                    tipDiv.innerHTML = `<h5>${tip.title}</h5><p>${tip.tip}</p>`;
+                    tipsList.appendChild(tipDiv);
+                });
+            } catch (error) {
+                console.error('Error loading health tips:', error);
+            }
+        }
+
+        async function loadChatHistory() {
+            try {
+                const response = await fetch('/chat-history');
+                const data = await response.json();
+                const historyList = document.getElementById('historyList');
+                historyList.innerHTML = '';
+                
+                if (data.history.length === 0) {
+                    historyList.innerHTML = '<p style="text-align: center; color: #7f8c8d;">No recent queries</p>';
+                    return;
+                }
+                
+                data.history.reverse().forEach(item => {
+                    const historyDiv = document.createElement('div');
+                    historyDiv.className = 'history-item';
+                    historyDiv.innerHTML = `
+                        <div class="history-time">${item.timestamp}</div>
+                        <div class="history-query">${item.query}</div>
+                        <p>${item.answer}</p>
+                    `;
+                    historyDiv.onclick = () => {
+                        document.getElementById('queryInput').value = item.query;
+                        submitQuery();
+                    };
+                    historyList.appendChild(historyDiv);
+                });
+            } catch (error) {
+                console.error('Error loading chat history:', error);
+            }
+        }
+
+        function toggleSuggestions() {
+            const suggestions = document.getElementById('suggestions');
+            suggestions.style.display = suggestions.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function toggleHealthTips() {
+            const healthTips = document.getElementById('healthTips');
+            healthTips.style.display = healthTips.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function toggleChatHistory() {
+            const chatHistory = document.getElementById('chatHistory');
+            if (chatHistory.style.display === 'none') {
+                loadChatHistory();
+                chatHistory.style.display = 'block';
+            } else {
+                chatHistory.style.display = 'none';
+            }
+        }
+
+        async function clearHistory() {
+            try {
+                await fetch('/clear-history', { method: 'POST' });
+                loadChatHistory();
+            } catch (error) {
+                console.error('Error clearing history:', error);
+            }
+        }
+    </script>
+</body>
+</html>
